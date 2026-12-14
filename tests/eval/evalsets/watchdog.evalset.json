@@ -1,0 +1,93 @@
+{
+  "eval_set_id": "sub_watchdog_golden_suite",
+  "name": "Subscription Watchdog Golden Evaluation Suite",
+  "description": "Regression suite covering waste detection, price hikes, keep-list respect, and HITL cancellation.",
+  "eval_cases": [
+    {
+      "eval_id": "eval_full_spend_audit_and_savings",
+      "conversation": [
+        {
+          "invocation_id": "turn_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Audit my subscriptions, flag unused or duplicate services and price hikes, and recommend how to stay under a $60 monthly budget."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "load_synthetic_subscriptions",
+                "args": {"request": {"include_cancelled": false}}
+              },
+              {
+                "name": "detect_unused_and_duplicate_subscriptions",
+                "args": {"request": {"unused_days_threshold": 30}}
+              },
+              {
+                "name": "detect_price_hikes_and_trial_renewals",
+                "args": {"request": {"trial_renewal_window_days": 7}}
+              },
+              {
+                "name": "calculate_ranked_savings_opportunities",
+                "args": {
+                  "request": {
+                    "target_monthly_budget": 60.0,
+                    "essential_keep_list": []
+                  }
+                }
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Your current synthetic spend is $119.93/month. You can save up to $77.96/month ($935.52/year) by cancelling FitPulse VIP (SUB-102), DailyBrief Pro Trial (SUB-107), VaultDrive Pro (SUB-104), and BeatStream Plus (SUB-106), and downgrading StreamFlix Ultra (SUB-101)."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "eval_keep_list_protection",
+      "conversation": [
+        {
+          "invocation_id": "turn_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Keep FitPulse VIP on my essential keep-list and show me where else I can cut spend to get near $70/month."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "calculate_ranked_savings_opportunities",
+                "args": {
+                  "request": {
+                    "target_monthly_budget": 70.0,
+                    "essential_keep_list": ["FitPulse VIP"]
+                  }
+                }
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Keeping FitPulse VIP untouched, you can still save $47.97/month by cancelling DailyBrief Pro Trial (SUB-107), VaultDrive Pro (SUB-104), and BeatStream Plus (SUB-106), plus downgrading StreamFlix Ultra (SUB-101)."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
